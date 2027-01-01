@@ -132,6 +132,10 @@ export default function SignUpPage() {
                     {isLoading ? 'Creating account...' : 'Create account'}
                   </Button>
                 </FieldGroup>
+                <p className="mt-3 text-center text-xs text-muted-foreground">
+                  Or use the demo login: <span className="font-medium text-foreground">admin@gmail.com</span> /{' '}
+                  <span className="font-medium text-foreground">admin123</span>
+                </p>
                 <div className="mt-4 text-center text-sm text-muted-foreground">
                   Already have an account?{' '}
                   <Link

@@ -14,8 +14,8 @@ config({ path: resolve(__dirname, '../.env') })
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const SEED_EMAIL = process.env.SEED_EMAIL || 'deepsahil.online@gmail.com'
-const SEED_PASSWORD = process.env.SEED_PASSWORD || 'sahil123'
+const SEED_EMAIL = process.env.SEED_EMAIL || 'admin@gmail.com'
+const SEED_PASSWORD = process.env.SEED_PASSWORD || 'admin123'
 
 if (!SUPABASE_URL || !ANON_KEY) {
   console.error('Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY in .env')

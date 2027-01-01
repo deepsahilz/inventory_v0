@@ -51,8 +51,9 @@ More screenshots of the other pages are in the [`screenshots/`](screenshots) fol
 ├── lib/            # Supabase clients & shared types
 ├── public/         # Static assets
 ├── screenshots/    # App screenshots
-├── scripts/        # SQL migrations & seed script
+├── scripts/        # SQL schema & seed script
 ├── styles/         # Stylesheets
+├── .env.example    # Env template
 └── middleware.ts   # Auth session refresh & route protection
 ```
 
@@ -70,34 +71,43 @@ npm install
 
 ### 2. Add your Supabase env variables
 
-Create a free project on [Supabase](https://supabase.com), then create a `.env` file at the project root:
+Create a free project on [Supabase](https://supabase.com), copy `.env.example` to `.env`, and paste your project URL and keys:
+
+```bash
+cp .env.example .env
+```
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
-SUPABASE_JWT_SECRET=<your-jwt-secret>
-
-POSTGRES_URL=<your-postgres-connection-string>
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=<your-password>
-POSTGRES_DATABASE=postgres
 ```
 
 ### 3. Set up the database
 
-Run the SQL scripts in order inside the **Supabase SQL Editor**:
+Run the single schema script inside the **Supabase SQL Editor**:
 
-1. `scripts/001_create_profiles.sql`
-2. `scripts/002_create_warehouses.sql`
-3. `scripts/003_create_products.sql`
-4. `scripts/004_create_operations.sql`
+```
+scripts/schema.sql
+```
+
+That creates all 9 tables (`profiles`, `warehouses`, `locations`, `categories`, `products`, `stock`, `stock_operations`, `operation_lines`, `stock_ledger`), RLS policies, and the auto-profile signup trigger.
 
 > **Tip:** If you're testing locally and don't want to wait on confirmation emails, turn off **"Confirm email"** in Supabase Dashboard → Authentication → Providers → Email.
 
-### 4. Seed demo data (optional)
+### 4. Create the demo user & seed data (optional)
 
-Sign up for a user in the app (or create one in Supabase Auth), then run the seed script using that user's credentials:
+Create a user in Supabase Auth (or sign up in the app). By default, `npm run seed` signs in with:
+- **Email:** `admin@gmail.com`
+- **Password:** `admin123`
+
+Then run:
+
+```bash
+npm run seed
+```
+
+Or override the credentials via env vars:
 
 ```bash
 SEED_EMAIL=you@example.com SEED_PASSWORD=yourpassword npm run seed
@@ -111,7 +121,7 @@ That adds sample categories, warehouses, locations, products, stock across wareh
 npm run dev
 ```
 
-Open `http://localhost:3000` and log in with your account.
+Open `http://localhost:3000` and log in with `admin@gmail.com` / `admin123` (or your own account).
 
 ---
 
