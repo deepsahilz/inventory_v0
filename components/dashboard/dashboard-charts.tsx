@@ -1,10 +1,10 @@
 'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 import type { StockByWarehouse } from '@/lib/types/database'
 
-const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))']
+const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)']
 
 interface DashboardChartsProps {
   stockByWarehouse: StockByWarehouse[]
@@ -12,6 +12,8 @@ interface DashboardChartsProps {
 
 export function DashboardCharts({ stockByWarehouse }: DashboardChartsProps) {
   const hasData = stockByWarehouse.length > 0
+  const productDistribution = stockByWarehouse.filter((item) => item.product_count > 0)
+  const totalProducts = productDistribution.reduce((sum, item) => sum + item.product_count, 0)
 
   return (
     <>
@@ -38,14 +40,14 @@ export function DashboardCharts({ stockByWarehouse }: DashboardChartsProps) {
                 />
                 <Tooltip 
                   contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
+                    backgroundColor: 'var(--card)',
+                    border: '1px solid var(--border)',
                     borderRadius: '6px',
                   }}
                 />
                 <Bar 
                   dataKey="total_quantity" 
-                  fill="hsl(var(--chart-1))" 
+                  fill="var(--chart-1)" 
                   radius={[4, 4, 0, 0]}
                   name="Total Units"
                 />
@@ -64,31 +66,42 @@ export function DashboardCharts({ stockByWarehouse }: DashboardChartsProps) {
           <CardDescription>Products per warehouse</CardDescription>
         </CardHeader>
         <CardContent>
-          {hasData ? (
+          {productDistribution.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={stockByWarehouse}
+                  data={productDistribution}
                   dataKey="product_count"
                   nameKey="warehouse_name"
                   cx="50%"
-                  cy="50%"
-                  outerRadius={100}
-                  label={({ warehouse_name, percent }) => 
-                    `${warehouse_name}: ${(percent * 100).toFixed(0)}%`
-                  }
+                  cy="45%"
+                  outerRadius={90}
+                  label={false}
                   labelLine={false}
                 >
-                  {stockByWarehouse.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  {productDistribution.map((item, index) => (
+                    <Cell key={item.warehouse_id} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip 
                   contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
+                    backgroundColor: 'var(--card)',
+                    border: '1px solid var(--border)',
                     borderRadius: '6px',
                   }}
+                  formatter={(value: number, name: string) => [
+                    `${value} (${totalProducts > 0 ? ((value / totalProducts) * 100).toFixed(0) : 0}%)`,
+                    name,
+                  ]}
+                />
+                <Legend
+                  verticalAlign="bottom"
+                  formatter={(value, entry) => {
+                    const count = (entry.payload as StockByWarehouse | undefined)?.product_count ?? 0
+                    const pct = totalProducts > 0 ? ((count / totalProducts) * 100).toFixed(0) : '0'
+                    return `${value}: ${pct}%`
+                  }}
+                  wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
                 />
               </PieChart>
             </ResponsiveContainer>
